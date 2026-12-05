@@ -46,8 +46,9 @@ const designs: Design[] = [
     series: "ELEGANT",
     tags: ["Majestic", "Classic", "Timeless"],
     badge: "NEW",
-    href: "#",
-    gradient: "linear-gradient(135deg,#2A1A2E 0%,#5C2A3E 55%,#C9A96A 100%)",
+    href: "/invitation/velvet-royal",
+    live: true,
+    gradient: "linear-gradient(135deg,#1A0E1A 0%,#3D1F3D 45%,#C9A96A 100%)",
     monogram: "V",
   },
   {
@@ -84,8 +85,9 @@ const designs: Design[] = [
     series: "IMMERSIVE",
     tags: ["Elegant", "Warm", "Rustic"],
     badge: "BEST SELLER",
-    href: "#",
-    gradient: "linear-gradient(135deg,#2A2520 0%,#6B4A35 55%,#E8D5C4 100%)",
+    href: "/invitation/harmony-demo",
+    live: true,
+    gradient: "linear-gradient(135deg,#2A2520 0%,#5B8A77 55%,#E8D5C4 100%)",
     monogram: "H",
   },
   {
@@ -109,8 +111,10 @@ const designs: Design[] = [
     name: "Roseline",
     series: "IMMERSIVE",
     tags: ["Romantic", "Blush", "Soft"],
-    href: "#",
-    gradient: "linear-gradient(135deg,#5C2A3E 0%,#B5634A 55%,#E8D5C4 100%)",
+    badge: "NEW",
+    href: "/invitation/roseline-demo",
+    live: true,
+    gradient: "linear-gradient(135deg,#4A2F35 0%,#B76E79 55%,#F5E1E0 100%)",
     monogram: "R",
   },
   {
@@ -256,7 +260,7 @@ export function DesignCollection() {
 
       <p className="mt-10 text-center text-xs text-[var(--cream)]/45 inline-flex items-center gap-1.5 justify-center w-full">
         <Sparkles size={13} className="text-[var(--champagne)]" />
-        Dua desain sudah live sebagai demo; sisanya segera hadir.
+        Lima desain sudah live sebagai demo; sisanya segera hadir.
       </p>
     </Section>
   );
