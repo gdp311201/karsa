@@ -74,12 +74,18 @@ function buildGcalLink(data: InvitationData) {
   )}&location=${encodeURIComponent(location)}`;
 }
 
+// Granular nav matching ELIXIR's 17-section structure (spec §6c).
+// Each id maps to a snap-start section so nav clicks glide to the
+// right snap point under scroll-snap-type: y mandatory.
 const NAV_ITEMS = [
   { id: "cover", label: "Home" },
-  { id: "mempelai", label: "Mempelai" },
+  { id: "groom", label: "Groom" },
+  { id: "bride", label: "Bride" },
   { id: "love-story", label: "Love Story" },
+  { id: "countdown", label: "Countdown" },
   { id: "acara", label: "Acara" },
-  { id: "rsvp", label: "RSVP & Ucapan" },
+  { id: "rsvp", label: "RSVP" },
+  { id: "wishes", label: "Ucapan" },
   { id: "galeri", label: "Galeri" },
   { id: "amplop", label: "Amplop" },
 ];
@@ -123,29 +129,30 @@ export function InvitationExperience({ data }: { data: InvitationData }) {
     };
   }, [opened]);
 
-  // Elixir Royal "page-by-page" feel = native CSS scroll-snap on the
-  // document scroller (spec §6c: NO Lenis/Locomotive library). Applied
-  // only AFTER the envelope is opened, so the envelope gate still
-  // works untouched. Mobile = `y mandatory` (matches Elixir exactly);
-  // desktop (md+) relaxes to `y proximity` so large screens aren't
-  // aggressively snapped. `smooth` gives the eased snap glide.
+  // ELIXIR LIVE AUDIT (round 2, agent-browser computed styles):
+  //   html.scrollSnapType  = "y mandatory"
+  //   body.scrollSnapType  = "y mandatory"   ← both, not just html
+  //   html.scrollBehavior  = "smooth"
+  //   body.background      = rgb(0,0,0)       ← pure black
+  //   section min-height   = 577px (NOT 100vh) — peek of next section visible
+  //   section scroll-snap-align: start (17 sections)
+  // We match exactly: y mandatory on BOTH html & body, no desktop proximity
+  // relaxation (Elixir is mandatory everywhere). Applied only after envelope
+  // opens so the envelope gate still works untouched.
   useEffect(() => {
     if (!opened || typeof window === "undefined") return;
     const html = document.documentElement;
-    const mq = window.matchMedia("(min-width: 768px)");
+    const body = document.body;
     const apply = () => {
-      html.style.scrollSnapType = mq.matches
-        ? "y proximity"
-        : "y mandatory";
+      html.style.scrollSnapType = "y mandatory";
       html.style.scrollBehavior = "smooth";
+      body.style.scrollSnapType = "y mandatory";
     };
     apply();
-    const onChange = () => apply();
-    mq.addEventListener("change", onChange);
     return () => {
-      mq.removeEventListener("change", onChange);
       html.style.scrollSnapType = "";
       html.style.scrollBehavior = "";
+      body.style.scrollSnapType = "";
     };
   }, [opened]);
 
@@ -219,7 +226,7 @@ export function InvitationExperience({ data }: { data: InvitationData }) {
           <section
             id="cover"
             ref={coverRef}
-            className="relative min-h-[100svh] snap-start flex flex-col items-center justify-center text-center px-6 overflow-hidden pt-12"
+            className="relative min-h-[577px] snap-start flex flex-col items-center justify-center text-center px-6 overflow-hidden pt-12"
           >
             <motion.div
               style={{ y: coverBgY }}
@@ -361,72 +368,97 @@ export function InvitationExperience({ data }: { data: InvitationData }) {
             <ScrollIndicator />
           </section>
 
-          {/* MEMPELAI */}
-          <InvSection id="mempelai">
+          {/* GROOM — own snap section (Elixir §6c: 1 person per section) */}
+          <InvSection id="groom">
             <motion.div
               variants={staggerContainer}
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.2 }}
-              className="text-center mb-12"
+              className="flex flex-col items-center text-center gap-5 max-w-md mx-auto"
             >
-              <motion.span
+              <motion.div
                 variants={moveUp}
-                className="font-[family-name:var(--font-metropolis)] text-[12px] uppercase tracking-[0.3em] text-[var(--champagne)]"
+                className="h-32 w-32 rounded-full flex items-center justify-center font-[family-name:var(--font-cormorant)] text-5xl text-[var(--cream)] shadow-2xl"
+                style={{ background: data.couple.groom.accent }}
               >
-                The Bride &amp; Groom
-              </motion.span>
-              <motion.h2
-                variants={moveUp}
-                className="mt-4 font-[family-name:var(--font-cormorant)] text-3xl sm:text-4xl"
+                {data.couple.groom.monogram}
+              </motion.div>
+              <motion.div variants={fadeSlow}>
+                <span className="font-[family-name:var(--font-metropolis)] text-[12px] uppercase tracking-[0.3em] text-[var(--champagne)]">
+                  The GROOM
+                </span>
+                <h2 className="mt-2 font-[family-name:var(--font-cormorant)] italic text-4xl text-[var(--cream)]">
+                  {data.couple.groom.nickname}
+                </h2>
+                <p className="text-sm text-[var(--cream)]/60 mt-1">
+                  {data.couple.groom.name}
+                </p>
+              </motion.div>
+              <motion.p
+                variants={fadeSlow}
+                className="text-sm text-[var(--cream)]/70 leading-relaxed max-w-sm font-[family-name:var(--font-cormorant)]"
               >
-                {data.couple.namesLine}
-              </motion.h2>
+                {data.couple.groom.bio}
+              </motion.p>
+              <motion.div
+                variants={fadeSlow}
+                className="text-xs text-[var(--cream)]/55 pt-4 border-t border-[var(--cream)]/10 w-full"
+              >
+                <p>{data.couple.groom.role} dari</p>
+                <p className="text-[var(--cream)]/75 mt-1">{data.couple.groom.father}</p>
+                <p className="text-[var(--cream)]/75">{data.couple.groom.mother}</p>
+                {data.couple.groom.igHandle ? (
+                  <p className="mt-2 text-[var(--champagne)]">{data.couple.groom.igHandle}</p>
+                ) : null}
+              </motion.div>
             </motion.div>
+          </InvSection>
 
+          {/* BRIDE — own snap section */}
+          <InvSection id="bride">
             <motion.div
               variants={staggerContainer}
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.2 }}
-              className="grid gap-8 sm:grid-cols-2 max-w-3xl mx-auto"
+              className="flex flex-col items-center text-center gap-5 max-w-md mx-auto"
             >
-              {[data.couple.groom, data.couple.bride].map((person) => (
-                <motion.article
-                  key={person.name}
-                  variants={fadeSlow}
-                  className="flex flex-col items-center text-center gap-4 rounded-3xl border border-[var(--cream)]/10 bg-white/[0.03] p-7"
-                >
-                  <div
-                    className="h-28 w-28 rounded-full flex items-center justify-center font-[family-name:var(--font-cormorant)] text-4xl text-[var(--cream)] shadow-lg"
-                    style={{ background: person.accent }}
-                  >
-                    {person.monogram}
-                  </div>
-                  <div>
-                    <span className="font-[family-name:var(--font-metropolis)] text-[10px] uppercase tracking-[0.3em] text-[var(--champagne)]">
-                      The {person.role === "Putra" ? "GROOM" : "BRIDE"}
-                    </span>
-                    <h3 className="mt-1 font-[family-name:var(--font-cormorant)] italic text-3xl text-[var(--cream)]">
-                      {person.nickname}
-                    </h3>
-                    <p className="text-sm text-[var(--cream)]/60 mt-1">
-                      {person.name}
-                    </p>
-                  </div>
-                  <p className="text-xs text-[var(--cream)]/70 leading-relaxed max-w-xs">
-                    {person.bio}
-                  </p>
-                  <div className="text-xs text-[var(--cream)]/55 pt-2 border-t border-[var(--cream)]/10 w-full">
-                    <p>{person.role} dari</p>
-                    <p className="text-[var(--cream)]/75 mt-1">{person.father}</p>
-                    <p className="text-[var(--cream)]/75">{person.mother}</p>
-                    {person.igHandle ? (
-                      <p className="mt-2 text-[var(--champagne)]">{person.igHandle}</p>
-                    ) : null}
-                  </div>
-                </motion.article>
-              ))}
+              <motion.div
+                variants={moveUp}
+                className="h-32 w-32 rounded-full flex items-center justify-center font-[family-name:var(--font-cormorant)] text-5xl text-[var(--cream)] shadow-2xl"
+                style={{ background: data.couple.bride.accent }}
+              >
+                {data.couple.bride.monogram}
+              </motion.div>
+              <motion.div variants={fadeSlow}>
+                <span className="font-[family-name:var(--font-metropolis)] text-[12px] uppercase tracking-[0.3em] text-[var(--champagne)]">
+                  The BRIDE
+                </span>
+                <h2 className="mt-2 font-[family-name:var(--font-cormorant)] italic text-4xl text-[var(--cream)]">
+                  {data.couple.bride.nickname}
+                </h2>
+                <p className="text-sm text-[var(--cream)]/60 mt-1">
+                  {data.couple.bride.name}
+                </p>
+              </motion.div>
+              <motion.p
+                variants={fadeSlow}
+                className="text-sm text-[var(--cream)]/70 leading-relaxed max-w-sm font-[family-name:var(--font-cormorant)]"
+              >
+                {data.couple.bride.bio}
+              </motion.p>
+              <motion.div
+                variants={fadeSlow}
+                className="text-xs text-[var(--cream)]/55 pt-4 border-t border-[var(--cream)]/10 w-full"
+              >
+                <p>{data.couple.bride.role} dari</p>
+                <p className="text-[var(--cream)]/75 mt-1">{data.couple.bride.father}</p>
+                <p className="text-[var(--cream)]/75">{data.couple.bride.mother}</p>
+                {data.couple.bride.igHandle ? (
+                  <p className="mt-2 text-[var(--champagne)]">{data.couple.bride.igHandle}</p>
+                ) : null}
+              </motion.div>
             </motion.div>
           </InvSection>
 
@@ -508,7 +540,38 @@ export function InvitationExperience({ data }: { data: InvitationData }) {
             </motion.div>
           </InvSection>
 
-          {/* EVENT DETAILS + COUNTDOWN */}
+          {/* COUNTDOWN — own snap section (split from old combined Acara) */}
+          <InvSection id="countdown">
+            <motion.div
+              variants={staggerContainer}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="text-center mb-8"
+            >
+              <motion.span
+                variants={moveUp}
+                className="font-[family-name:var(--font-metropolis)] text-[12px] uppercase tracking-[0.3em] text-[var(--champagne)]"
+              >
+                Almost time for our celebration
+              </motion.span>
+              <motion.h2
+                variants={moveUp}
+                className="mt-4 font-[family-name:var(--font-cormorant)] text-3xl sm:text-4xl"
+              >
+                Hitung mundur
+              </motion.h2>
+            </motion.div>
+            <motion.div
+              variants={fadeSlow}
+              {...revealProps}
+              className="rounded-3xl border border-[var(--cream)]/12 bg-white/[0.03] p-7 sm:p-10 max-w-2xl mx-auto"
+            >
+              <Countdown target={data.countdownTarget} />
+            </motion.div>
+          </InvSection>
+
+          {/* EVENT DETAILS — own snap section */}
           <InvSection id="acara">
             <motion.div
               variants={staggerContainer}
@@ -529,14 +592,6 @@ export function InvitationExperience({ data }: { data: InvitationData }) {
               >
                 Rangkaian acara
               </motion.h2>
-            </motion.div>
-
-            <motion.div
-              variants={fadeSlow}
-              {...revealProps}
-              className="rounded-3xl border border-[var(--cream)]/12 bg-white/[0.03] p-7 sm:p-10 mb-10"
-            >
-              <Countdown target={data.countdownTarget} />
             </motion.div>
 
             <motion.div
@@ -637,41 +692,69 @@ export function InvitationExperience({ data }: { data: InvitationData }) {
             </motion.div>
           </InvSection>
 
-          {/* RSVP + WISHES */}
+          {/* RSVP FORM — own snap section */}
           <InvSection id="rsvp">
             <motion.div
               variants={staggerContainer}
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.2 }}
-              className="grid gap-8 lg:grid-cols-2 items-start"
+              className="max-w-xl mx-auto"
             >
-              <motion.div variants={fadeSlow}>
-                <span className="font-[family-name:var(--font-metropolis)] text-[12px] uppercase tracking-[0.3em] text-[var(--champagne)]">
-                  RSVP
-                </span>
-                <h2 className="mt-4 font-[family-name:var(--font-cormorant)] text-3xl sm:text-4xl">
-                  Konfirmasi kehadiran
-                </h2>
-                <p className="mt-3 text-sm text-[var(--cream)]/70 max-w-md">
-                  Mohon konfirmasi kehadiran Anda dan sampaikan doa terbaik untuk
-                  kami. Kehadiran Anda adalah hadiah paling berarti.
-                </p>
-                <div className="mt-7">
-                  <RsvpForm slug={data.slug} />
-                </div>
+              <motion.span
+                variants={moveUp}
+                className="font-[family-name:var(--font-metropolis)] text-[12px] uppercase tracking-[0.3em] text-[var(--champagne)]"
+              >
+                Will you attend?
+              </motion.span>
+              <motion.h2
+                variants={moveUp}
+                className="mt-4 font-[family-name:var(--font-cormorant)] text-3xl sm:text-4xl"
+              >
+                Konfirmasi kehadiran
+              </motion.h2>
+              <motion.p
+                variants={fadeSlow}
+                className="mt-3 text-sm text-[var(--cream)]/70 max-w-md"
+              >
+                Mohon konfirmasi kehadiran Anda dan sampaikan doa terbaik untuk
+                kami. Kehadiran Anda adalah hadiah paling berarti.
+              </motion.p>
+              <motion.div variants={fadeSlow} className="mt-7">
+                <RsvpForm slug={data.slug} />
               </motion.div>
+            </motion.div>
+          </InvSection>
+
+          {/* WISHES WALL — own snap section */}
+          <InvSection id="wishes">
+            <motion.div
+              variants={staggerContainer}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="max-w-xl mx-auto"
+            >
+              <motion.span
+                variants={moveUp}
+                className="font-[family-name:var(--font-metropolis)] text-[12px] uppercase tracking-[0.3em] text-[var(--champagne)]"
+              >
+                Ucapan &amp; Doa
+              </motion.span>
+              <motion.h2
+                variants={moveUp}
+                className="mt-4 font-[family-name:var(--font-cormorant)] text-3xl sm:text-4xl"
+              >
+                Dinding doa
+              </motion.h2>
+              <motion.p
+                variants={fadeSlow}
+                className="mt-3 text-sm text-[var(--cream)]/70 max-w-md mb-6"
+              >
+                Setiap kata baik akan mendapat balasan otomatis dari mempelai,
+                dirangkai oleh AI Karsa.
+              </motion.p>
               <motion.div variants={fadeSlow}>
-                <span className="font-[family-name:var(--font-metropolis)] text-[12px] uppercase tracking-[0.3em] text-[var(--champagne)]">
-                  Ucapan &amp; Doa
-                </span>
-                <h2 className="mt-4 font-[family-name:var(--font-cormorant)] text-3xl sm:text-4xl">
-                  Dinding doa
-                </h2>
-                <p className="mt-3 text-sm text-[var(--cream)]/70 max-w-md mb-6">
-                  Setiap kata baik akan mendapat balasan otomatis dari mempelai,
-                  dirangkai oleh AI Karsa.
-                </p>
                 <WishesWall slug={data.slug} />
               </motion.div>
             </motion.div>
@@ -805,7 +888,7 @@ export function InvitationExperience({ data }: { data: InvitationData }) {
           </InvSection>
 
           {/* FOOTER */}
-          <footer className="relative min-h-[100svh] snap-start flex items-center px-6 py-14 text-center border-t border-[var(--cream)]/10">
+          <footer className="relative min-h-[577px] snap-start flex items-center px-6 py-14 text-center border-t border-[var(--cream)]/10">
             <motion.div
               variants={fadeSlow}
               initial="hidden"
@@ -884,19 +967,20 @@ function InvSection({
   id?: string;
   children: React.ReactNode;
 }) {
-  // Each major invitation section is a full-viewport snap target
-  // (spec §6c): `min-h-[100svh]` (mobile-correct viewport unit, no
-  // chrome jump) + `snap-start` (scroll-snap-align: start) + vertical
-  // centering via `flex items-center`. Inner wrapper preserves the
-  // max-width column and vertical rhythm. Tall content (gallery,
-  // love-story) grows past 100svh — `min-h` not `h`, so snap still
-  // aligns to start without clipping.
+  // ELIXIR LIVE AUDIT: each major section is `min-height: 577px` (NOT
+  // 100vh) with `scroll-snap-align: start`. Shorter than full-viewport
+  // = peek of next section is visible at the bottom, which is what
+  // creates the "page-by-page" feel under `scroll-snap-type: y mandatory`.
+  // Content-heavy sections (love-story, RSVP form, gallery) grow past
+  // 577px naturally — `min-h` not `h`, so snap still aligns to start
+  // without clipping. `flex items-center` vertically centers content
+  // when section is exactly 577px.
   return (
     <section
       id={id}
-      className="relative min-h-[100svh] snap-start flex items-center scroll-mt-16"
+      className="relative min-h-[577px] snap-start flex items-center scroll-mt-16"
     >
-      <div className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+      <div className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20">
         {children}
       </div>
     </section>
