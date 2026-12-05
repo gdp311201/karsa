@@ -1,0 +1,205 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-fraunces);
+  --font-script: var(--font-cormorant);
+  --font-metropolis: var(--font-metropolis);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Karsa brand palette */
+  --color-ink: var(--ink);
+  --color-champagne: var(--champagne);
+  --color-cream: var(--cream);
+  --color-terracotta: var(--terracotta);
+  --color-blush: var(--blush);
+  --color-charcoal: var(--charcoal);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* Karsa palette — spec §5 exact HEX */
+  --ink: #0E1410;            /* bg dark utama */
+  --ink-soft: #161D17;
+  --cream: #F6F0E6;          /* bg light */
+  --cream-soft: #EFE7D8;
+  --champagne: #C9A96A;      /* gold alias (premium accent) */
+  --gold: #C9A96A;
+  --gold-deep: #A88A4E;
+  --terracotta: #B5634A;     /* clay alias (AI/heart accent) */
+  --clay: #B5634A;
+  --clay-soft: #D08A6F;
+  --blush: #E8D5C4;
+  --charcoal: #1A1F1B;       /* text-dark */
+  --text-muted: #6B6557;
+
+  /* shadcn semantic mapping (light = cream theme) */
+  --background: #F6F0E6;
+  --foreground: #1A1F1B;
+  --card: #FFFFFF;
+  --card-foreground: #1A1F1B;
+  --popover: #FFFFFF;
+  --popover-foreground: #1A1F1B;
+  --primary: #0E1410;
+  --primary-foreground: #F6F0E6;
+  --secondary: #E8D5C4;
+  --secondary-foreground: #0E1410;
+  --muted: #EFE7D8;
+  --muted-foreground: #6B6557;
+  --accent: #C9A96A;
+  --accent-foreground: #0E1410;
+  --destructive: #B5634A;
+  --destructive-foreground: #F6F0E6;
+  --border: rgba(14, 20, 16, 0.12);
+  --input: rgba(14, 20, 16, 0.16);
+  --ring: #C9A96A;
+  --chart-1: #C9A96A;
+  --chart-2: #B5634A;
+  --chart-3: #0E1410;
+  --chart-4: #E8D5C4;
+  --chart-5: #6B6557;
+  --sidebar: #F6F0E6;
+  --sidebar-foreground: #1A1F1B;
+  --sidebar-primary: #0E1410;
+  --sidebar-primary-foreground: #F6F0E6;
+  --sidebar-accent: #E8D5C4;
+  --sidebar-accent-foreground: #0E1410;
+  --sidebar-border: rgba(14, 20, 16, 0.12);
+  --sidebar-ring: #C9A96A;
+}
+
+.dark {
+  --background: #0E1410;
+  --foreground: #F6F0E6;
+  --card: #161D17;
+  --card-foreground: #F6F0E6;
+  --popover: #161D17;
+  --popover-foreground: #F6F0E6;
+  --primary: #C9A96A;
+  --primary-foreground: #0E1410;
+  --secondary: #1E2620;
+  --secondary-foreground: #F6F0E6;
+  --muted: #1E2620;
+  --muted-foreground: #B9A98A;
+  --accent: #C9A96A;
+  --accent-foreground: #0E1410;
+  --destructive: #B5634A;
+  --destructive-foreground: #F6F0E6;
+  --border: rgba(246, 240, 230, 0.14);
+  --input: rgba(246, 240, 230, 0.18);
+  --ring: #C9A96A;
+  --chart-1: #C9A96A;
+  --chart-2: #B5634A;
+  --chart-3: #E8D5C4;
+  --chart-4: #6B6557;
+  --chart-5: #F6F0E6;
+  --sidebar: #0E1410;
+  --sidebar-foreground: #F6F0E6;
+  --sidebar-primary: #C9A96A;
+  --sidebar-primary-foreground: #0E1410;
+  --sidebar-accent: #1E2620;
+  --sidebar-accent-foreground: #F6F0E6;
+  --sidebar-border: rgba(246, 240, 230, 0.14);
+  --sidebar-ring: #C9A96A;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  }
+  .font-serif {
+    font-family: var(--font-fraunces), Georgia, serif;
+  }
+  .font-script {
+    font-family: var(--font-cormorant), Georgia, serif;
+  }
+}
+
+/* Custom scrollbar */
+.karsa-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.karsa-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.karsa-scroll::-webkit-scrollbar-thumb {
+  background: rgba(201, 169, 106, 0.5);
+  border-radius: 999px;
+}
+.karsa-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 169, 106, 0.8);
+}
+
+/* Subtle grain texture overlay */
+.karsa-grain {
+  position: relative;
+}
+.karsa-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes karsa-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.karsa-float {
+  animation: karsa-float 2.6s ease-in-out infinite;
+}
+
+@keyframes karsa-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.karsa-shimmer {
+  background: linear-gradient(110deg, transparent 30%, rgba(201,169,106,0.35) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: karsa-shimmer 3s linear infinite;
+}
